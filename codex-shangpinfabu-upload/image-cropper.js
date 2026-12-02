@@ -1,0 +1,26 @@
+(() => {
+  const dialog=document.createElement('dialog');dialog.className='image-crop-dialog';dialog.setAttribute('aria-labelledby','cropTitle');
+  dialog.innerHTML=`<header class="image-crop-header"><div><h2 id="cropTitle">裁切商品图片</h2><p>拖动图片调整位置，缩放保留需要的内容</p></div><button type="button" id="cropClose" aria-label="取消裁切">×</button></header><div class="image-crop-body"><div class="image-crop-meta"><span id="cropFileName"></span><strong>1:1</strong></div><div class="image-crop-stage"><canvas id="cropCanvas" width="420" height="420" tabindex="0" role="img" aria-label="正方形裁切区域，可拖动图片或使用方向键调整位置"></canvas><div class="image-crop-grid" aria-hidden="true"></div></div><div class="image-crop-controls"><label for="cropZoom">缩放</label><input id="cropZoom" type="range" min="1" max="4" value="1" step="0.01"><output id="cropZoomValue" for="cropZoom">100%</output><button type="button" id="cropReset">重置</button></div><p id="cropError" class="field-error" role="alert" hidden></p></div><footer class="image-crop-footer"><button type="button" class="btn secondary" id="cropCancel">跳过此图</button><button type="button" class="btn primary" id="cropConfirm">确认裁切</button></footer>`;
+  document.body.append(dialog);
+  const $=id=>document.getElementById(id),canvas=$('cropCanvas'),ctx=canvas.getContext('2d'),size=420;
+  let state=null,resolveCrop=null,drag=null,exporting=false;
+  function clamp(){const s=state.scale;state.x=Math.max(size-state.image.naturalWidth*s,Math.min(0,state.x));state.y=Math.max(size-state.image.naturalHeight*s,Math.min(0,state.y));}
+  function draw(){if(!state)return;clamp();ctx.clearRect(0,0,size,size);ctx.drawImage(state.image,state.x,state.y,state.image.naturalWidth*state.scale,state.image.naturalHeight*state.scale);$('cropZoomValue').textContent=Math.round(Number($('cropZoom').value)*100)+'%';}
+  function reset(){if(!state)return;$('cropZoom').value='1';state.scale=state.base;state.x=(size-state.image.naturalWidth*state.scale)/2;state.y=(size-state.image.naturalHeight*state.scale)/2;draw();}
+  function zoom(value){if(!state||exporting)return;const old=state.scale,next=state.base*value;state.x=size/2-(size/2-state.x)*next/old;state.y=size/2-(size/2-state.y)*next/old;state.scale=next;draw();}
+  function finish(result){const done=resolveCrop;resolveCrop=null;state=null;drag=null;dialog.close();done?.(result);}
+  function cancel(){if(!exporting)finish(null);}
+  $('cropZoom').oninput=()=>zoom(Number($('cropZoom').value));$('cropReset').onclick=reset;
+  ['cropClose','cropCancel'].forEach(id=>$(id).onclick=cancel);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();cancel();});
+  canvas.onpointerdown=e=>{if(!state||exporting)return;canvas.focus();canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:state.x,top:state.y};};
+  canvas.onpointermove=e=>{if(!drag||!state||e.pointerId!==drag.id)return;const factor=size/canvas.getBoundingClientRect().width;state.x=drag.left+(e.clientX-drag.x)*factor;state.y=drag.top+(e.clientY-drag.y)*factor;draw();};
+  canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};canvas.onlostpointercapture=()=>{drag=null;};
+  canvas.onkeydown=e=>{if(!state||exporting)return;const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(movement){e.preventDefault();const step=e.shiftKey?20:5;state.x+=movement[0]*step;state.y+=movement[1]*step;draw();}};
+  const blob=(output,type,quality)=>new Promise(resolve=>output.toBlob(resolve,type,quality));
+  $('cropConfirm').onclick=async()=>{if(!state||exporting)return;exporting=true;dialog.querySelectorAll('button,input').forEach(n=>n.disabled=true);$('cropConfirm').textContent='处理中…';$('cropError').hidden=true;
+    try{const sourceSize=Math.min(state.image.naturalWidth,state.image.naturalHeight,size/state.scale);const output=document.createElement('canvas');output.width=output.height=Math.max(375,Math.min(1600,Math.floor(sourceSize)));const context=output.getContext('2d');context.drawImage(state.image,-state.x/state.scale,-state.y/state.scale,sourceSize,sourceSize,0,0,output.width,output.height);
+      let result=await blob(output,state.file.type==='image/jpeg'?'image/jpeg':'image/png',0.92);if(!result)throw Error('图片处理失败，请重新裁切');if(result.size>3*1024*1024)result=await blob(output,'image/webp',0.88);if(!result||result.size>3*1024*1024)throw Error('裁切图片超过3MB，请缩小裁切范围或更换图片');const ext={'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[result.type]||'png';const name=state.file.name.replace(/\.[^.]+$/,'')+'-裁切.'+ext;finish({name,url:URL.createObjectURL(result)});
+    }catch(error){$('cropError').textContent=error.message;$('cropError').hidden=false;}finally{exporting=false;dialog.querySelectorAll('button,input').forEach(n=>n.disabled=false);$('cropConfirm').textContent='确认裁切';}}
+  window.cropProductImage=(file,image)=>new Promise(resolve=>{resolveCrop=resolve;state={file,image,base:size/Math.min(image.naturalWidth,image.naturalHeight)};const max=Math.max(1,Math.min(4,Math.min(image.naturalWidth,image.naturalHeight)/375));$('cropZoom').max=String(max);$('cropZoom').disabled=max===1;$('cropFileName').textContent=file.name;$('cropFileName').title=file.name;$('cropError').hidden=true;reset();dialog.showModal();canvas.focus();});
+})();
