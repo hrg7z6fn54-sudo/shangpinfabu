@@ -609,3 +609,9 @@ main{margin-left:218px}.crumb{height:48px;padding:13px 24px;border:0;background:
 .similar-metric .similar-metric-value{font-size:12px;color:#68786e;font-weight:400;white-space:nowrap}
 .similar-product:focus-within{outline:2px solid #31a650;outline-offset:2px}
 @media(max-width:600px){.similar-product .similar-product-metrics{grid-template-columns:1fr}.similar-product .similar-metric{justify-content:flex-start}.similar-body{padding:16px}.similar-product{gap:10px}.similar-product img{width:48px;height:48px}}
+
+/* 底部操作固定在视窗内，正文保留足够滚动空间。 */
+#step1,#step2,#step3{padding-bottom:100px}
+#step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{position:fixed;left:218px;right:0;bottom:0;z-index:20;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0;padding:14px 28px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e8ed;box-shadow:0 -4px 16px #2434490d}
+@media(max-width:1100px){#step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{left:190px}}
+@media(max-width:800px){#step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{left:0;padding-left:16px;padding-right:16px}}

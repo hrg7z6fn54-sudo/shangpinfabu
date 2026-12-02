@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>商品发布 · 分类搜索优化原型</title>
-  <link rel="stylesheet" href="styles.css?v=price-layout-29" />
+  <link rel="stylesheet" href="styles.css?v=price-layout-30" />
   <link rel="stylesheet" href="prototype-components/pagination/pagination.css" />
   <link rel="stylesheet" href="mini-preview.css">
   <link rel="stylesheet" href="image-cropper.css">
@@ -53,7 +53,7 @@
         <div class="publishing-workspace"><div class="product-form">
           <section class="form-card product-section" id="basicSection"><div class="section-heading"><div><h2>基本信息</h2></div></div>
             <div class="form-row"><label>商品类目</label><div class="readonly-value"><span id="basicCategory"></span><button class="text-button" id="changeCategoryInline">修改</button></div></div>
-            <div class="form-row required-row platform-config"><div class="field-caption"><label>平台类型 <em>*</em></label></div><div class="platform-options"><div class="platform-choice"><label><input type="radio" name="platformType" value="快租" checked aria-controls="productTypeRow"/> 快租</label><div id="productTypeRow" class="platform-suboptions"><div class="platform-subtitle">商品类型 <em>*</em></div><div class="platform-hint">1、企业商品：下单时需要上传营业执照和法人身份证，才能完成下单流程。<br>2、个人商品：用个人支付宝下单，上传身份证即可完成下单。</div><div class="radio-row"><label><input type="checkbox" name="productType" value="企业商品" checked/> 企业商品</label><label><input type="checkbox" name="productType" value="个人商品"/> 个人商品</label></div><div class="field-error" id="productTypeError" hidden>请至少选择一种商品类型</div></div></div><div class="platform-choice platform-flash"><label><input type="radio" name="platformType" value="闪租"/> 闪租</label></div></div></div>
+            <div class="form-row required-row platform-config"><div class="field-caption"><label>平台类型 <em>*</em></label></div><div class="platform-options"><div class="platform-choice"><label><input type="radio" name="platformType" value="快租" checked aria-controls="productTypeRow"/> 快租</label><div id="productTypeRow" class="platform-suboptions"><div class="platform-subtitle">商品类型 <em>*</em></div><div class="platform-hint">1、企业商品：下单时需要上传营业执照和法人身份证，才能完成下单流程。<br>2、个人商品：用个人支付宝下单，上传身份证即可完成下单。</div><div class="radio-row"><label><input type="checkbox" name="productType" value="企业商品" checked/> 企业商品</label><label><input type="checkbox" name="productType" value="个人商品" checked/> 个人商品</label></div><div class="field-error" id="productTypeError" hidden>请至少选择一种商品类型</div></div></div><div class="platform-choice platform-flash"><label><input type="radio" name="platformType" value="闪租"/> 闪租</label></div></div></div>
             <div class="form-row required-row"><div class="field-caption"><label for="productTitle">商品标题 <em>*</em></label><button type="button" class="field-help-trigger" data-field-help="title" aria-label="填写说明" aria-haspopup="dialog" title="填写说明">填写说明</button></div><div class="field counted-field"><input id="productTitle" placeholder="请输入商品标题" maxlength="100" aria-describedby="titleCount"/><span class="input-count" id="titleCount">0/100</span></div></div>
             <div class="form-row required-row"><div class="field-caption"><label>标题标签</label></div><div class="title-tag-editor">
               <div class="tag-group"><span class="tag-group-label">商品新旧 <em class="required-mark">*</em></span><div class="condition-hint">温馨提示：根据商品新旧程度必须勾选</div><div class="choice-chips" id="conditionChoices"><label class="choice-chip selected"><input type="radio" name="condition" value="准新" checked/><span>准新</span></label><label class="choice-chip"><input type="radio" name="condition" value="全新"/><span>全新</span></label><label class="choice-chip"><input type="radio" name="condition" value="99新"/><span>99新</span></label><label class="choice-chip"><input type="radio" name="condition" value="95新"/><span>95新</span></label><label class="choice-chip"><input type="radio" name="condition" value="90新"/><span>90新</span></label><label class="choice-chip"><input type="radio" name="condition" value="80新"/><span>80新</span></label><label class="choice-chip"><input type="radio" name="condition" value="70新"/><span>70新</span></label></div></div>
@@ -117,6 +117,6 @@
   <script src="image-viewer.js"></script>
   <script src="description-extras.js?v=1"></script>
   <script src="section-templates.js?v=delete-attributes-6"></script>
-  <script src="similar-product-copy.js?v=4"></script>
+  <script src="similar-product-copy.js?v=5"></script>
 </body>
 </html>
