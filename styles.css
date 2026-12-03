@@ -615,3 +615,7 @@ main{margin-left:218px}.crumb{height:48px;padding:13px 24px;border:0;background:
 #step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{position:fixed;left:218px;right:0;bottom:0;z-index:20;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0;padding:14px 28px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e8ed;box-shadow:0 -4px 16px #2434490d}
 @media(max-width:1100px){#step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{left:190px}}
 @media(max-width:800px){#step1>.bottom-actions,#step2>.bottom-actions,#step3 .later-card>.bottom-actions{left:0;padding-left:16px;padding-right:16px}}
+
+.media-card .media-zoom{position:absolute;right:4px;top:4px;border:0;border-radius:4px;background:#27332dbd;color:#fff;font-size:11px;padding:4px 6px;cursor:pointer;opacity:0;transition:opacity .15s}.media-card:hover .media-zoom,.media-card:focus-within .media-zoom{opacity:1}.media-card .media-zoom:focus-visible{outline:2px solid #fff;outline-offset:1px}@media(hover:none){.media-card .media-zoom{opacity:1}}
+
+.excel-step .excel-editable-hint{color:#697680;font-weight:700}.excel-step .excel-identity-hint{color:#df3f3f;font-weight:700}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>商品发布 · 分类搜索优化原型</title>
-  <link rel="stylesheet" href="styles.css?v=price-layout-30" />
+  <link rel="stylesheet" href="styles.css?v=price-layout-32" />
   <link rel="stylesheet" href="prototype-components/pagination/pagination.css" />
   <link rel="stylesheet" href="mini-preview.css">
   <link rel="stylesheet" href="image-cropper.css">
@@ -59,7 +59,7 @@
               <div class="tag-group"><span class="tag-group-label">商品新旧 <em class="required-mark">*</em></span><div class="condition-hint">温馨提示：根据商品新旧程度必须勾选</div><div class="choice-chips" id="conditionChoices"><label class="choice-chip selected"><input type="radio" name="condition" value="准新" checked/><span>准新</span></label><label class="choice-chip"><input type="radio" name="condition" value="全新"/><span>全新</span></label><label class="choice-chip"><input type="radio" name="condition" value="99新"/><span>99新</span></label><label class="choice-chip"><input type="radio" name="condition" value="95新"/><span>95新</span></label><label class="choice-chip"><input type="radio" name="condition" value="90新"/><span>90新</span></label><label class="choice-chip"><input type="radio" name="condition" value="80新"/><span>80新</span></label><label class="choice-chip"><input type="radio" name="condition" value="70新"/><span>70新</span></label></div></div>
               <div class="tag-group"><span class="tag-group-label">商品标签</span><div class="choice-chips" id="productTags"><label class="choice-chip"><input type="checkbox" value="严选"/><span>严选</span></label><label class="choice-chip"><input type="checkbox" value="爆款"/><span>爆款</span></label><label class="choice-chip"><input type="checkbox" value="热租推荐"/><span>热租推荐</span></label><label class="choice-chip"><input type="checkbox" value="特惠"/><span>特惠</span></label><label class="choice-chip"><input type="checkbox" value="爆品推荐"/><span>爆品推荐</span></label><label class="choice-chip"><input type="checkbox" value="优选"/><span>优选</span></label></div></div>
             </div></div>
-            <div class="form-row"><div class="field-caption"><label for="productSellingPoint">商品卖点</label><button type="button" class="field-help-trigger" data-field-help="selling" aria-label="填写说明" aria-haspopup="dialog" title="填写说明">填写说明</button></div><div class="field selling-editor"><div class="selling-input"><div id="sellingTags" class="selling-tags"></div><input id="productSellingPoint" placeholder="输入后顿号、空格、回车添加" maxlength="50" aria-describedby="sellingError"/><div class="selling-input-actions"><button type="button" id="addSellingPoint">添加</button><span class="input-count" id="sellingCount">0/50字</span></div></div><div id="sellingError" class="field-error" role="status" hidden></div></div></div>
+            <div class="form-row"><div class="field-caption"><label for="productSellingPoint">商品卖点</label><button type="button" class="field-help-trigger" data-field-help="selling" aria-label="填写说明" aria-haspopup="dialog" title="填写说明">填写说明</button></div><div class="field selling-editor"><div class="selling-input"><div id="sellingTags" class="selling-tags"></div><input id="productSellingPoint" placeholder="输入后顿号、回车添加" maxlength="50" aria-describedby="sellingError"/><div class="selling-input-actions"><button type="button" id="addSellingPoint">添加</button><span class="input-count" id="sellingCount">0/50字</span></div></div><div id="sellingError" class="field-error" role="status" hidden></div></div></div>
             <div class="form-row"><label>展示预览</label><div class="product-summary-preview"><div class="preview-line"><span class="preview-tags" id="previewTags"></span><span id="previewTitle">商品标题</span></div><div id="previewSelling" class="preview-selling" hidden></div></div></div>
             <div class="form-row"><label>温馨提示</label><div class="radio-row"><label><input type="radio" name="warm" value="on" checked/> 启用</label><label><input type="radio" name="warm" value="off"/> 禁用</label><button type="button" class="inline-config content-preview-button" id="viewWarmTip" hidden>预览</button></div></div>
             <div class="form-row"><label>租赁说明</label><div class="radio-row"><label><input type="radio" name="rentalInfo" value="on" checked/> 启用</label><label><input type="radio" name="rentalInfo" value="off"/> 禁用</label><button type="button" class="inline-config content-preview-button" id="viewRentalInfo" hidden>预览</button></div></div>
@@ -105,14 +105,14 @@
   <dialog id="serviceEditDialog" class="field-help-dialog" aria-labelledby="serviceEditTitle"><form id="serviceEditForm"><div class="help-dialog-header"><h2 id="serviceEditTitle"></h2><button type="button" id="closeServiceEdit" aria-label="关闭">×</button></div><div class="help-dialog-body" id="serviceEditBody"></div><div class="help-dialog-footer"><button class="btn primary" type="submit">保存并选用</button></div></form></dialog>
 
   <script src="error-navigation.js?v=show-errors-6"></script>
-  <script src="app.js"></script>
-  <script src="field-help.js?v=freight-notes-7"></script>
-  <script src="image-cropper.js"></script>
-  <script src="product-media.js"></script>
+  <script src="app.js?v=selling-7"></script>
+  <script src="field-help.js?v=gallery-copy-9"></script>
+  <script src="image-cropper.js?v=small-image-2"></script>
+  <script src="product-media.js?v=small-image-4"></script>
   <script src="product-services.js?v=service-history-6"></script>
   <script src="prototype-components/pagination/pagination.js"></script>
-  <script src="xlsx.full.min.js"></script><script src="product-pricing.js?v=rent-decimals-22"></script>
-  <script src="mini-preview.js?v=floor-optional-4"></script>
+  <script src="xlsx.full.min.js"></script><script src="product-pricing.js?v=excel-hints-24"></script>
+  <script src="mini-preview.js?v=auto-location-5"></script>
   <script src="content-preview.js"></script>
   <script src="image-viewer.js"></script>
   <script src="description-extras.js?v=1"></script>

@@ -17,7 +17,7 @@
   <div class="mini-overlay" id="miniOverlay" hidden><section class="mini-sheet" role="dialog" aria-modal="false" aria-labelledby="miniSheetTitle"><div class="mini-rental-flow" id="miniRentalFlow" hidden><span>租赁流程</span><div>方案选择 › 押金减免 › 订单审核 › 首期支付 › 商品发货</div></div><header><h3 id="miniSheetTitle"></h3><button id="miniCloseSheet" aria-label="关闭弹层">×</button></header><div id="miniSheetBody" class="mini-sheet-body"></div><button class="mini-sheet-done" id="miniSheetDone">我知道了</button></section></div></div>`;
   $('closeMiniPreview').onclick=()=>{root.hidden=true;root.parentElement.classList.add('preview-closed');$('showMiniPreview').hidden=false;};
   $('showMiniPreview').onclick=()=>{root.hidden=false;root.parentElement.classList.remove('preview-closed');$('showMiniPreview').hidden=true;};
-  function attributes(){return [...document.querySelectorAll('#attributeFields .attribute-field')].map(f=>{const select=f.querySelector('select');return {label:f.querySelector('label').childNodes[0].textContent.trim(),value:select?.value||[...f.querySelectorAll('input:checked')].map(i=>i.value).join('、')};}).filter(x=>x.value);}
+  function attributes(){return [...document.querySelectorAll('#attributeFields .attribute-field')].map(f=>{const select=f.querySelector('select');return {label:f.querySelector('label').childNodes[0].textContent.trim(),value:select?.value||f.querySelector('input[type=text]')?.value||[...f.querySelectorAll('input:checked')].map(i=>i.value).join('、')};}).filter(x=>x.value);}
   function pricing(){
     const data=window.getProductPricing?.()||{dimensions:[],packages:[],modes:[],terms:[],rows:[]};
     const dimensions=data.dimensions||[];
@@ -103,6 +103,29 @@
   root.addEventListener('keydown',e=>{if(!sheet)return;if(e.key==='Escape'){e.preventDefault();closeSheet();}if(e.key==='Tab'){const buttons=[...$('miniOverlay').querySelectorAll('button:not(:disabled),input:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
   $('miniFavorite').onclick=()=>{const button=$('miniFavorite'),active=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(active));button.innerHTML=(active?'♥':'♡')+'<small>收藏</small>';};
 
+  function showPreviewArea(area){
+    if(root.hidden)return;
+    if(area==='params'||area==='sku'||area==='shipping'||area==='guarantee'){
+      lastTrigger=null;sheet=area;render();$('miniScroll').scrollTo({top:0,behavior:'smooth'});$('miniSheetBody').scrollTop=0;$('miniOverlay').hidden=false;
+    }else{lastTrigger=null;jump(area);}
+  }
+  document.addEventListener('product-media-changed',e=>{if(!root.hidden)requestAnimationFrame(()=>showPreviewArea(e.detail.key==='detail'?'mpDetails':'mpOverview'));});
+  const interactiveForm=document.querySelector('#step2 .product-form');
+  function navigateFromEdit(e){
+    if(!e.isTrusted||root.hidden)return;
+    const target=e.target;
+    if(target.closest('#attributeFields'))showPreviewArea('params');
+    else if(target.closest('#specSection'))showPreviewArea('sku');
+    else if(target.closest('#serviceSection'))showPreviewArea('shipping');
+    else if(target.closest('#basicSection')){
+      if(target.name==='warm'&&target.value==='on'&&target.checked)showPreviewArea('mpFaq');
+      else if(target.name==='rentalInfo'&&target.value==='on'&&target.checked)showPreviewArea('mpRental');
+      else if(target.id==='keepPackaging'&&target.checked)showPreviewArea('guarantee');
+      else showPreviewArea('mpOverview');
+    }else if(target.closest('#descriptionSection')&&!target.closest('[data-media]'))showPreviewArea('mpDetails');
+  }
+  interactiveForm.addEventListener('change',navigateFromEdit);
+  interactiveForm.addEventListener('input',e=>{if(e.target.matches('input[type=text],input[type=number],textarea'))navigateFromEdit(e)});
   const form=document.querySelector('#step2 .product-form');['input','change','click'].forEach(type=>form.addEventListener(type,schedule));document.addEventListener('product-preview-update',schedule);
   new MutationObserver(schedule).observe(form,{childList:true,subtree:true});
   document.querySelectorAll('.section-nav-item').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.target==='specSection'){root.querySelector('[data-sheet="sku"]').click();}else jump({basicSection:'mpOverview',descriptionSection:'mpDetails',serviceSection:'mpOverview'}[b.dataset.target]);if(b.dataset.target==='serviceSection'){$('miniScroll').scrollTo({top:$('miniShipping').closest('.mini-card').offsetTop-$('miniScroll').offsetTop,behavior:'smooth'});}}));
