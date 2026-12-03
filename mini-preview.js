@@ -114,7 +114,8 @@
   function navigateFromEdit(e){
     if(!e.isTrusted||root.hidden)return;
     const target=e.target;
-    if(target.closest('#attributeFields'))showPreviewArea('params');
+    if(target.closest('.accessory-row'))showPreviewArea('mpDetails');
+    else if(target.closest('#attributeFields'))showPreviewArea('params');
     else if(target.closest('#specSection'))showPreviewArea('sku');
     else if(target.closest('#serviceSection'))showPreviewArea('shipping');
     else if(target.closest('#basicSection')){
