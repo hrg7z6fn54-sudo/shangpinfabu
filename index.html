@@ -64,6 +64,7 @@
             
             <div class="form-row"><label>租赁说明</label><div class="radio-row"><label><input type="radio" name="rentalInfo" value="on" checked/> 启用</label><label><input type="radio" name="rentalInfo" value="off"/> 禁用</label><button type="button" class="inline-config content-preview-button" id="viewRentalInfo" hidden>预览</button></div></div>
             
+            <div class="form-row"><label>放心租</label><div class="radio-row"><label><input type="radio" id="assuranceOn" name="assurance" value="on" checked/> 启用</label><label><input type="radio" id="assuranceOff" name="assurance" value="off"/> 禁用</label><button type="button" class="inline-config content-preview-button" id="viewAssurance" hidden>预览</button></div></div>
             <div class="form-row guarantee-row"><div class="field-caption"><label>保障服务</label></div><div class="shipping-options"><div class="shipping-option-line"><label><input type="checkbox" id="keepPackaging" checked> 保留盒子</label><button type="button" class="inline-config content-preview-button" id="viewPackaging">预览</button></div><div class="service-packaging" id="packagingHint" hidden>归还时需连同商品包装盒一并寄回</div></div></div>
             <div class="form-row attribute-row"><div class="field-caption"><label>商品属性</label><button type="button" class="field-help-trigger" data-field-help="attributes" aria-label="填写说明" aria-haspopup="dialog" title="填写说明">填写说明</button></div><div class="attribute-content"><div id="attributeHistory" hidden></div><div id="attributeFields" class="attribute-grid"></div></div></div>
           </section>
@@ -112,8 +113,8 @@
   <script src="product-services.js?v=service-history-6"></script>
   <script src="prototype-components/pagination/pagination.js"></script>
   <script src="xlsx.full.min.js"></script><script src="product-pricing.js?v=spec-drag-31"></script>
-  <script src="mini-preview.js?v=sku-revise-30"></script>
-  <script src="content-preview.js?v=sku-revise-30"></script>
+  <script src="mini-preview.js?v=assurance-32"></script>
+  <script src="content-preview.js?v=assurance-31"></script>
   <script src="image-viewer.js"></script>
   <script src="description-extras.js?v=1"></script>
   <script src="section-templates.js?v=delete-attributes-6"></script>
