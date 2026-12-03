@@ -168,4 +168,4 @@ window.applyAttributeTemplate=data=>{
 };
 
 // 金额输入最多保留两位小数；空值及整数不补零。
-document.addEventListener('focusout',event=>{const input=event.target;if(!(input instanceof HTMLInputElement)||input.type!=='number'||input.step!=='0.01'||input.id==='pricingDiscount'||input.value===''||!Number.isFinite(Number(input.value)))return;const value=Number(input.value);if(Math.abs(value*100-Math.round(value*100))>1e-7){input.value=String(Number(value.toFixed(2)));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}});
+document.addEventListener('focusout',event=>{const input=event.target;if(!(input instanceof HTMLInputElement)||input.type!=='number'||input.step!=='0.01'||input.id==='pricingDiscount'||input.value===''||!Number.isFinite(Number(input.value)))return;const value=Number(input.value);const formatted=Math.abs(value*100-Math.round(value*100))>1e-7?String(Number(value.toFixed(2))):input.value.replace(/\.0+$/,'');if(formatted!==input.value){input.value=formatted;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}});

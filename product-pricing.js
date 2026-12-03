@@ -38,7 +38,7 @@
  }
  function message(text=''){$('pricingError').textContent=text;$('pricingError').hidden=!text;}
  function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
- function numeric(value,label,onChange,integer=false){const i=document.createElement('input');i.type='number';i.min='0';i.step=integer?'1':'0.01';i.value=value;i.placeholder='请输入';i.setAttribute('aria-label',label);i.oninput=()=>{onChange(i.value);message();};return i;}
+ function numeric(value,label,onChange,integer=false){const i=document.createElement('input');i.type='number';i.min='0';i.step=integer?'1':'0.01';i.value=!integer&&value!==''?String(value).replace(/\.0+$/,''):value;i.placeholder='请输入';i.setAttribute('aria-label',label);i.oninput=()=>{onChange(i.value);message();};return i;}
  const pager=new PrototypePagination($('pricingPager'),{pageSize:10,onChange:()=>renderTable()});
  function days(t){return t.unit==='天'?t.n:t.n*30;}
 
