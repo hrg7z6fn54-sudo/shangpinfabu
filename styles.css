@@ -619,3 +619,5 @@ main{margin-left:218px}.crumb{height:48px;padding:13px 24px;border:0;background:
 .media-card .media-zoom{position:absolute;right:4px;top:4px;border:0;border-radius:4px;background:#27332dbd;color:#fff;font-size:11px;padding:4px 6px;cursor:pointer;opacity:0;transition:opacity .15s}.media-card:hover .media-zoom,.media-card:focus-within .media-zoom{opacity:1}.media-card .media-zoom:focus-visible{outline:2px solid #fff;outline-offset:1px}@media(hover:none){.media-card .media-zoom{opacity:1}}
 
 .excel-step .excel-editable-hint{color:#697680;font-weight:700}.excel-step .excel-identity-hint{color:#df3f3f;font-weight:700}
+
+#specSection .spec-drag-handle{border:0;background:transparent;color:#98a79d;cursor:grab;font-size:17px;line-height:1;padding:7px 3px;flex:none;touch-action:none}#specSection .spec-drag-handle:active{cursor:grabbing}#specSection .spec-drag-handle:focus-visible{outline:2px solid #40a762;outline-offset:2px}#specSection .spec-option-field.spec-dragging{opacity:.45}#specSection .spec-option-field.spec-drop-target{outline:2px solid #58b976;outline-offset:3px;border-radius:5px}
