@@ -164,5 +164,8 @@ window.captureAttributeTemplate=()=>({values:structuredClone(attributeValues.get
 window.applyAttributeTemplate=data=>{
  if(configuredBrands().includes(data.brand)){$('#brandSelect').value=data.brand;fillOptions($('#modelSelect'),configuredModels(data.brand),'请选择型号',data.model);}
  const values={};for(const f of categoryAttributes()){const v=data.values?.[f.key];values[f.key]=f.input?(typeof v==='string'?v:''):f.multiple?(Array.isArray(v)?v.filter(x=>f.options.includes(x)):[]):f.options.includes(v)?v:'';}
- attributeValues.set(path(selected),values);renderAttributes();updateContinueAvailability();syncSectionControls();document.dispatchEvent(new Event('product-preview-update'));
+ dismissedAttributeHistory.add(path(selected));attributeValues.set(path(selected),values);renderAttributes();updateContinueAvailability();syncSectionControls();document.dispatchEvent(new Event('product-preview-update'));
 };
+
+// 金额输入最多保留两位小数；空值及整数不补零。
+document.addEventListener('focusout',event=>{const input=event.target;if(!(input instanceof HTMLInputElement)||input.type!=='number'||input.step!=='0.01'||input.id==='pricingDiscount'||input.value===''||!Number.isFinite(Number(input.value)))return;const value=Number(input.value);if(Math.abs(value*100-Math.round(value*100))>1e-7){input.value=String(Number(value.toFixed(2)));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}});
