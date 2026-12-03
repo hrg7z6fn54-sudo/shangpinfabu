@@ -31,7 +31,7 @@
    output.setAttribute('aria-label',label+'单日租金预览');
    control.append(output,node('span','元/天'));
   }else{
-   const input=numeric(record.total,label,v=>{record.total=v;record.amount=v;record.basis='total';if(record.floor===''){const row=input.closest('tr');const related=row?.querySelectorAll('[data-follow-floor]');if(related){const terms=activeTerms(),index=terms.findIndex(term=>term.id===t.id);if(related[index])related[index].value=v;}}});
+   const input=numeric(record.total,label,v=>{record.total=v;record.amount=v;record.basis='total';});
    control.append(input,node('span','元/整期'));
   }
   row.append(control,node('small',daily?'总租金 ÷ '+days(t)+'天（仅预览）':'','rent-calculation'));return row;
@@ -41,7 +41,7 @@
  function numeric(value,label,onChange,integer=false){const i=document.createElement('input');i.type='number';i.min='0';i.step=integer?'1':'0.01';i.value=!integer&&value!==''?String(value).replace(/\.0+$/,''):value;i.placeholder='请输入';i.setAttribute('aria-label',label);i.oninput=()=>{onChange(i.value);message();};return i;}
  function days(t){return t.unit==='天'?t.n:t.n*30;}
 
- window.getProductPricing=()=>({salesFloorEnabled:floorEnabled(),dimensions:enabledDimensions().map(d=>({id:d.id,name:d.name,options:d.name==='颜色'&&!d.options.length?['随机颜色']:[...d.options]})),packages:packages.map(p=>({...p,specValues:{...p.specValues}})),modes:modeList(),terms:activeTerms().map(t=>({...t})),rows:rows().map(({p,mode})=>({packageId:p.id,mode,prices:activeTerms().map(t=>({term:t.id,...price(p,mode,t),floor:floorEnabled()?price(p,mode,t).floor:'',effectiveFloor:floorEnabled()&&price(p,mode,t).floor!==''?price(p,mode,t).floor:price(p,mode,t).total}))}))});
+ window.getProductPricing=()=>({salesFloorEnabled:floorEnabled(),dimensions:enabledDimensions().map(d=>({id:d.id,name:d.name,options:d.name==='颜色'&&!d.options.length?['随机颜色']:[...d.options]})),packages:packages.map(p=>({...p,specValues:{...p.specValues}})),modes:modeList(),terms:activeTerms().map(t=>({...t})),rows:rows().map(({p,mode})=>({packageId:p.id,mode,prices:activeTerms().map(t=>({term:t.id,...price(p,mode,t),floor:floorEnabled()?price(p,mode,t).floor:'',effectiveFloor:floorEnabled()?price(p,mode,t).floor:''}))}))});
  window.capturePricingTemplate=()=>structuredClone({salesFloorEnabled:floorEnabled(),excludedPackages:[...excludedPackages],dimensions,packages,prices:[...values],terms,selectedTerms:[...selectedTerms],modes:modeList(),tableRentBasis,nextId,nextDimensionId});
  window.applyPricingTemplate=data=>{
  excludedPackages.clear();(data.excludedPackages||[]).forEach(x=>excludedPackages.add(x));dimensions.splice(0,dimensions.length,...data.dimensions);packages.splice(0,packages.length,...data.packages);values.clear();data.prices.forEach(([k,v])=>values.set(k,v));terms.splice(0,terms.length,...data.terms);selectedTerms.clear();data.selectedTerms.forEach(t=>selectedTerms.add(t));nextId=data.nextId;nextDimensionId=data.nextDimensionId;tableRentBasis='total';
@@ -61,7 +61,7 @@
   add('套餐','','sku-name-col');add('SKU图','必须上传图片','sku-image-col');add('库存','按实际库存填写。','sku-stock-col');add('商品押金','如未填写设备价值时，《租赁协议》内《租赁物价值》取押金为值，请认真填写','sku-base-col');add('设备价值','以商家购买设备的金额为准，在租赁协议中展示为租赁物价值。','sku-base-col');
   if(flashPurchase())add('购买价','选填，未填写表示不支持购买。','sku-base-col');
   const count=Math.max(1,activeTerms().length),rent=node('th');rent.colSpan=count;rent.scope='colgroup';rent.append(rentHeaderControls);const rentLabel=rentHeaderControls.querySelector('#rentViewLabel');rentHeaderControls.querySelector('.sku-hint-label')?.remove();rentLabel.after(hintButton('整期总租金','温馨提示：根据国家相关规定：年租金须小于官网价的130%（手机类目目前按照支付宝规定，相应比例在商品规则中查看）'));first.append(rent);
-  if(true){const floor=node('th');floor.colSpan=count;floor.scope='colgroup';const floorTitle=node('strong','销售最低价限制（可接受的最低价格）');floor.append(floorTitle,hintButton('销售最低价','销售下单时不可低于此价；未设置则沿用对应租期总租金。'),floorHeaderControls);first.append(floor);}
+  if(true){const floor=node('th');floor.colSpan=count;floor.scope='colgroup';const floorTitle=node('strong','销售最低价限制（可接受的最低价格）');floor.append(floorTitle,hintButton('销售最低价','销售下单时不可低于此价；未填写表示未单独设置。'),floorHeaderControls);first.append(floor);}
   for(let group=0;group<(true?2:1);group++)(activeTerms().length?activeTerms():[{id:'租期'}]).forEach(t=>{const th=node('th',t.id,'sku-term-col');th.scope='col';second.append(th);});head.append(first,second);
  }
  function renderTable(){restorePackages.hidden=!excludedPackages.size;renderListHeader();document.querySelectorAll('[data-sales-floor]').forEach(el=>el.hidden=!floorEnabled());document.querySelector('.pricing-table').classList.toggle('without-sales-floor',!floorEnabled());$('bulkPurchasePrice').closest('.bulk-purchase-field').hidden=!flashPurchase();renderBulkScope();queueMicrotask(()=>document.dispatchEvent(new Event('product-preview-update')));const data=rows();const body=$('pricingRows');body.replaceChildren();if(!data.length){const tr=node('tr');const td=node('td','选择租赁模式、租期，并补全已选参数的选项后生成价格配置','pricing-empty');td.colSpan=5+(flashPurchase()?1:0)+Math.max(1,activeTerms().length)*(true?2:1);tr.append(td);body.append(tr);return;}
@@ -71,7 +71,7 @@
  if(p.image){const img=document.createElement('img');img.src=p.image;img.alt=p.name+' SKU图';uploadButton.classList.add('has-image');uploadButton.append(img);}uploadButton.append(node('span','＋','sku-upload-plus'),node('span','上传图片','sku-upload-caption'),node('span','更换图片','sku-upload-replace'));
  upload.type='file';upload.accept='image/jpeg,image/png,image/webp';upload.hidden=true;upload.className='sku-file-input';uploadButton.onclick=()=>upload.click();upload.onchange=async()=>{const file=upload.files[0];upload.value='';if(!file)return;uploadButton.disabled=true;try{const url=await imageUrl(file);if(url){p.image=url;renderTable();}}finally{uploadButton.disabled=false;}};imageCell.append(uploadButton,upload);if(p.image){const view=node('button','查看大图','sku-image-view');view.type='button';view.onclick=()=>window.openProductImage(p.image,p.name+' SKU图');imageCell.append(view);}tr.append(imageCell,...baseCells);
  activeTerms().forEach(t=>{const cell=node('td');cell.append(rentEditor(price(p,mode,t),t,`${p.name} ${mode} ${t.id}租金`));tr.append(cell);});
- if(true)activeTerms().forEach(t=>{const cell=node('td'),record=price(p,mode,t),input=numeric(record.floor!==''?record.floor:record.total,`${p.name} ${mode} ${t.id}销售最低价`,v=>record.floor=v);input.placeholder='跟随总租金';input.dataset.followFloor=key(p,mode,t);input.title=record.floor===''?'跟随总租金，修改后独立设置':'';input.addEventListener('blur',()=>{if(record.floor==='')input.value=record.total});cell.append(input);tr.append(cell);});body.append(tr);});
+ if(true)activeTerms().forEach(t=>{const cell=node('td'),record=price(p,mode,t),input=numeric(record.floor,`${p.name} ${mode} ${t.id}销售最低价`,v=>record.floor=v);input.placeholder='选填';cell.append(input);tr.append(cell);});body.append(tr);});
  }
  function dimensionMessage(text=''){$('specDimensionError').textContent=text;$('specDimensionError').hidden=!text;}
  function combinationCount(){return enabledDimensions().reduce((count,d)=>count*Math.max(1,d.options.length),1);}
