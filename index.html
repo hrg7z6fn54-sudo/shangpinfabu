@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="prototype-components/pagination/pagination.css" />
   <link rel="stylesheet" href="mini-preview.css">
   <link rel="stylesheet" href="image-cropper.css">
+  <link rel="stylesheet" href="prd-split.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +25,7 @@
     <div class="page">
       <header class="page-intro">
         <div><div class="eyebrow">商品管理 <span>/</span> 商品发布</div><h1>发布新商品</h1></div>
-        <div class="intro-actions"><a class="prd-view-button" href="商品发布需求文档.html" target="_blank" rel="noopener">查看需求文档</a><div class="intro-badge" id="newProductBadge"><span class="status-dot"></span> 新建商品</div></div>
+        <div class="intro-actions"><button class="prd-view-button" type="button" id="openPrdPanel" aria-expanded="false" aria-controls="prdPanel">查看需求文档</button><div class="intro-badge" id="newProductBadge"><span class="status-dot"></span> 新建商品</div></div>
       </header>
       <div class="content" id="step1">
         <div class="category-alert" role="note"><span class="alert-icon">!</span><div><strong>请按商品实际情况选择对应类目</strong><span>类目选错可能导致审核不通过、商品下架或违规处理，请仔细核对后再继续。</span></div></div>
@@ -105,6 +106,8 @@
   <dialog id="fieldHelpDialog" class="field-help-dialog" aria-labelledby="helpDialogTitle"><div class="help-dialog-header"><h2 id="helpDialogTitle"></h2><button type="button" id="closeFieldHelp" aria-label="关闭说明">×</button></div><div class="help-dialog-body"><p id="helpDialogCopy"></p><div id="helpDialogExample"></div></div><div class="help-dialog-footer"><button class="btn secondary" id="dismissFieldHelp" type="button">知道了</button></div></dialog>
   <dialog id="serviceEditDialog" class="field-help-dialog" aria-labelledby="serviceEditTitle"><form id="serviceEditForm"><div class="help-dialog-header"><h2 id="serviceEditTitle"></h2><button type="button" id="closeServiceEdit" aria-label="关闭">×</button></div><div class="help-dialog-body" id="serviceEditBody"></div><div class="help-dialog-footer"><button class="btn primary" type="submit">保存并选用</button></div></form></dialog>
 
+  <aside id="prdPanel" class="prd-panel" aria-label="需求文档" hidden><div class="prd-panel-head"><strong>商品发布需求文档</strong><div><a href="商品发布需求文档.html" target="_blank" rel="noopener">新窗口打开</a><button type="button" id="closePrdPanel" aria-label="关闭需求文档">×</button></div></div><iframe title="商品发布需求文档" src="商品发布需求文档.html"></iframe></aside>
+  <script src="prd-split.js?v=1"></script>
   <script src="confirm-dialog.js?v=1"></script>
   <script src="error-navigation.js?v=show-errors-7"></script>
   <script src="app.js?v=confirm-dialog-32"></script>
