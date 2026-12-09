@@ -61,10 +61,11 @@
  restorePackages.type='button';
  restorePackages.onclick=()=>{
    const dialog=node('dialog',undefined,'action-confirm-dialog');
-   const header=node('header'), title=node('h3','恢复已删除套餐'), close=node('button','关闭','text-link');
+   const header=node('header'), title=node('h3','恢复已删除套餐'), close=node('button','×','action-confirm-close');
    title.id='restorePackageTitle';
    dialog.setAttribute('aria-labelledby',title.id);
    close.type='button';
+   close.setAttribute('aria-label','关闭');
    close.onclick=()=>dialog.close();
    header.append(title,close);
    dialog.append(header);
