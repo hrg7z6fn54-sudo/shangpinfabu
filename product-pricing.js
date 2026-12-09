@@ -42,12 +42,49 @@
  function days(t){return t.unit==='天'?t.n:t.n*30;}
 
  window.getProductPricing=()=>({salesFloorEnabled:floorEnabled(),dimensions:enabledDimensions().map(d=>({id:d.id,name:d.name,options:d.name==='颜色'&&!d.options.length?['随机颜色']:[...d.options]})),packages:packages.map(p=>({...p,specValues:{...p.specValues}})),modes:modeList(),terms:activeTerms().map(t=>({...t})),rows:rows().map(({p,mode})=>({packageId:p.id,mode,prices:activeTerms().map(t=>({term:t.id,...price(p,mode,t),floor:floorEnabled()?price(p,mode,t).floor:'',effectiveFloor:floorEnabled()?price(p,mode,t).floor:''}))}))});
- window.capturePricingTemplate=()=>structuredClone({salesFloorEnabled:floorEnabled(),excludedPackages:[...excludedPackages],dimensions,packages,prices:[...values],terms,selectedTerms:[...selectedTerms],modes:modeList(),tableRentBasis,nextId,nextDimensionId});
+ window.capturePricingTemplate=()=>structuredClone({salesFloorEnabled:floorEnabled(),excludedPackages:[...excludedPackages],deletedPackageData:[...excludedPackages].map(key=>combinationCache.get(key)).filter(Boolean),dimensions,packages,prices:[...values],terms,selectedTerms:[...selectedTerms],modes:modeList(),tableRentBasis,nextId,nextDimensionId});
  window.applyPricingTemplate=data=>{
  excludedPackages.clear();(data.excludedPackages||[]).forEach(x=>excludedPackages.add(x));dimensions.splice(0,dimensions.length,...data.dimensions);packages.splice(0,packages.length,...data.packages);values.clear();data.prices.forEach(([k,v])=>values.set(k,v));terms.splice(0,terms.length,...data.terms);selectedTerms.clear();data.selectedTerms.forEach(t=>selectedTerms.add(t));nextId=data.nextId;nextDimensionId=data.nextDimensionId;tableRentBasis='total';
- combinationCache.clear();packages.forEach(p=>combinationCache.set(signatureOf(p.specValues),p));document.querySelectorAll('[name="rentalMode"]').forEach(el=>el.checked=data.modes.includes(el.value));bulkScope.clear();message();renderDimensions();renderTerms();renderBulkPrices();renderTable();
+ combinationCache.clear();[...(data.deletedPackageData||[]),...packages].forEach(p=>combinationCache.set(signatureOf(p.specValues),p));document.querySelectorAll('[name="rentalMode"]').forEach(el=>el.checked=data.modes.includes(el.value));bulkScope.clear();message();renderDimensions();renderTerms();renderBulkPrices();renderTable();
  };
- const restorePackages=node('button','恢复已删除套餐','text-link');restorePackages.type='button';restorePackages.onclick=async()=>{if(!await window.confirmAction({title:'确认恢复套餐？',content:'恢复已删除套餐及其当前保留的数据？',confirmText:'确认恢复'}))return;excludedPackages.clear();rebuildCombinations()};document.querySelector('.sku-excel-bar').append(restorePackages);
+ function restorablePackages(){
+   const active=enabledDimensions();
+   return [...excludedPackages].map(signature=>{
+     const entries=JSON.parse(signature), specs=Object.fromEntries(entries);
+     if(entries.length!==active.length || !active.every(d=>
+       d.options.includes(specs[d.id]) || (d.name==='颜色' && !d.options.length && specs[d.id]==='随机颜色')
+     ))return null;
+     return {signature,label:active.map(d=>d.name+'：'+specs[d.id]).join(' / ') || '默认规格'};
+   }).filter(Boolean);
+ }
+ const restorePackages=node('button','恢复已删除套餐','text-link');
+ restorePackages.type='button';
+ restorePackages.onclick=()=>{
+   const dialog=node('dialog',undefined,'action-confirm-dialog');
+   const header=node('header'), title=node('h3','恢复已删除套餐'), close=node('button','关闭','text-link');
+   title.id='restorePackageTitle';
+   dialog.setAttribute('aria-labelledby',title.id);
+   close.type='button';
+   close.onclick=()=>dialog.close();
+   header.append(title,close);
+   dialog.append(header);
+   for(const {signature,label} of restorablePackages()){
+     const row=node('div',undefined,'restore-package-row'), button=node('button','恢复','text-link');
+     button.type='button';
+     button.setAttribute('aria-label','恢复套餐 '+label);
+     button.onclick=()=>{
+       excludedPackages.delete(signature);
+       rebuildCombinations();
+       dialog.close();
+     };
+     row.append(node('span',label),button);
+     dialog.append(row);
+   }
+   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   document.body.append(dialog);
+   dialog.showModal();
+ };
+ document.querySelector('.sku-excel-bar').append(restorePackages);
  const skuTooltip=node('div',undefined,'sku-hover-tooltip');skuTooltip.setAttribute('role','tooltip');skuTooltip.id='skuFieldTooltip';skuTooltip.hidden=true;document.body.append(skuTooltip);
  function hintButton(label,hint){const button=node('button','?','sku-hint-label');button.type='button';button.dataset.skuTip=hint;button.setAttribute('aria-label',label+'说明');button.setAttribute('aria-describedby','skuFieldTooltip');return button;}
  function showSkuTooltip(target){const value=target.getAttribute('title');if(value){target.dataset.skuTip=value;target.removeAttribute('title');}if(!target.dataset.skuTip)return;skuTooltip.textContent=target.dataset.skuTip;skuTooltip.hidden=false;const r=target.getBoundingClientRect();skuTooltip.style.left=Math.max(8,Math.min(r.left,window.innerWidth-320))+'px';skuTooltip.style.top=(r.bottom+8)+'px';}
@@ -64,7 +101,7 @@
   if(true){const floor=node('th');floor.colSpan=count;floor.scope='colgroup';const floorTitle=node('strong','销售最低价限制（可接受的最低价格）');floor.append(floorTitle,hintButton('销售最低价','销售下单时不可低于此价；未填写表示未单独设置。'),floorHeaderControls);first.append(floor);}
   for(let group=0;group<(true?2:1);group++)(activeTerms().length?activeTerms():[{id:'租期'}]).forEach(t=>{const th=node('th',t.id,'sku-term-col');th.scope='col';second.append(th);});head.append(first,second);
  }
- function renderTable(){restorePackages.hidden=!excludedPackages.size;renderListHeader();document.querySelectorAll('[data-sales-floor]').forEach(el=>el.hidden=!floorEnabled());document.querySelector('.pricing-table').classList.toggle('without-sales-floor',!floorEnabled());$('bulkPurchasePrice').closest('.bulk-purchase-field').hidden=!flashPurchase();renderBulkScope();queueMicrotask(()=>document.dispatchEvent(new Event('product-preview-update')));const data=rows();const body=$('pricingRows');body.replaceChildren();if(!data.length){const tr=node('tr');const td=node('td','选择租赁模式、租期，并补全已选参数的选项后生成价格配置','pricing-empty');td.colSpan=5+(flashPurchase()?1:0)+Math.max(1,activeTerms().length)*(true?2:1);tr.append(td);body.append(tr);return;}
+ function renderTable(){restorePackages.hidden=!restorablePackages().length;renderListHeader();document.querySelectorAll('[data-sales-floor]').forEach(el=>el.hidden=!floorEnabled());document.querySelector('.pricing-table').classList.toggle('without-sales-floor',!floorEnabled());$('bulkPurchasePrice').closest('.bulk-purchase-field').hidden=!flashPurchase();renderBulkScope();queueMicrotask(()=>document.dispatchEvent(new Event('product-preview-update')));const data=rows();const body=$('pricingRows');body.replaceChildren();if(!data.length){const tr=node('tr');const td=node('td','选择租赁模式、租期，并补全已选参数的选项后生成价格配置','pricing-empty');td.colSpan=5+(flashPurchase()?1:0)+Math.max(1,activeTerms().length)*(true?2:1);tr.append(td);body.append(tr);return;}
  data.forEach(({p,mode})=>{const tr=node('tr');const name=node('td');if(enabledDimensions().length){enabledDimensions().forEach(d=>name.append(node('div',d.name+'：'+p.specValues[d.id],'sku-dimension-value')));}else{name.append(node('strong','默认规格'));}name.append(node('small',mode));const removePackage=node('button','删除套餐','text-link');removePackage.type='button';removePackage.setAttribute('aria-label','删除套餐 '+p.name);removePackage.onclick=async()=>{if(!await window.confirmAction({title:'确认删除套餐？',content:'删除该套餐将移除其所有租赁模式及价格，是否继续？',confirmText:'确认删除'}))return;excludedPackages.add(signatureOf(p.specValues));rebuildCombinations();};name.append(removePackage);tr.append(name);const baseCells=[];[['stock','库存'],['deposit','商品押金'],['value','设备价值']].forEach(([field,label])=>{const cell=node('td'),input=numeric(p[field],`${p.name} ${label}`,v=>{p[field]=v;body.querySelectorAll(`[data-base="${p.id}-${field}"]`).forEach(other=>other.value=v);},field==='stock');input.dataset.base=`${p.id}-${field}`;cell.append(input);baseCells.push(cell);});
  if(flashPurchase()){const cell=node('td'),input=numeric(p.purchase||'',p.name+'协商购买价',v=>{p.purchase=v;p.purchaseEnabled=v!=='';body.querySelectorAll(`[data-purchase-price="${p.id}"]`).forEach(other=>other.value=v);});input.dataset.purchasePrice=p.id;input.placeholder='选填';cell.append(input);baseCells.push(cell);}
  const imageCell=node('td'),upload=node('input'),uploadButton=node('button',undefined,'sku-upload-button');uploadButton.type='button';uploadButton.setAttribute('aria-label',(p.image?'更换':'上传')+p.name+' SKU图');
@@ -84,6 +121,12 @@
  }
  function renameDimensionOption(d,oldValue,newValue){
    d.options[d.options.indexOf(oldValue)]=newValue;
+   for(const signature of [...excludedPackages]){
+     const specs=Object.fromEntries(JSON.parse(signature));
+     if(specs[d.id]!==oldValue)continue;
+     excludedPackages.delete(signature);
+     excludedPackages.add(signatureOf({...specs,[d.id]:newValue}));
+   }
    const moved=[];for(const [signature,sku] of combinationCache){if(sku.specValues[d.id]!==oldValue)continue;combinationCache.delete(signature);sku.specValues={...sku.specValues,[d.id]:newValue};moved.push(sku);}
    moved.forEach(sku=>{const signature=signatureOf(sku.specValues);combinationCache.set(signature,sku);});
    const chosen=bulkScope.get(d.id);if(chosen?.has(oldValue)){chosen.delete(oldValue);chosen.add(newValue);}
